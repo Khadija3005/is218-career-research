@@ -4,6 +4,9 @@
 
 - [Integrated Build](https://khadija3005.github.io/is218-career-research/#integrated-build) uses the work-first layout for internship recruiters. It adds a group prototype case study, gives personal contributions and scope for each project, and puts the résumé, profiles and build evidence in the same section.
 - Source check passed for unique HTML IDs and valid internal fragment targets.
+- Live keyboard check passed. Enter on **Skip to portfolio** moved focus to Integrated Build. Tab moved to **Case studies** with a visible outline, and Enter opened the case studies anchor.
+- Opened the Café Rush site, repositories, review issues, GitHub profile, and ReVibe prototype. The prototype displayed its buyer sign-in screen. LinkedIn presented a sign-in screen, so the public profile view remains unverified.
+- Desktop layout check found zero overflowing links or missing internal targets in Integrated Build. A phone walkthrough remains open because the browser viewport stayed at desktop width during the resize attempt.
 - [Portfolio peer-review issue](https://github.com/Khadija3005/is218-career-research/issues/1) records the original partner review. For this checkpoint, ask a classmate to find the Café Rush repository, identify my marketplace contribution, find the graduation year, and open a profile on a phone or with a keyboard. Record the observation, decision, linked fix and reviewer retry.
 - AI assisted with editing the portfolio and preparing verification. Classmate feedback and retry remain pending.
 
