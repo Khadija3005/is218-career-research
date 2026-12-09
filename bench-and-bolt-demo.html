@@ -54,31 +54,77 @@ dd, .queue li { overflow-wrap: anywhere; }
   .desk { grid-template-columns: minmax(0, 1fr); }
 }
 
-.demo-note{margin-bottom:1.25rem}.demo-note a{margin-left:.35rem}</style>
+
+:root{background:#edf3fa;color:#142544}
+body{min-height:100vh;background:radial-gradient(ellipse at top right,#dceaff 0,transparent 58%)}
+header{border-bottom:3px solid #659cff}
+.bar{min-height:4.4rem;gap:.8rem}
+.brand{display:inline-flex;align-items:center;gap:.65rem;letter-spacing:-.03em}
+.brand-mark{display:grid;place-items:center;width:2rem;height:2rem;background:#265cb1;border-radius:.55rem;font-size:.72rem;letter-spacing:.02em}
+nav{align-items:center;gap:.6rem}
+nav a,nav button{padding:.35rem .65rem;border-radius:.4rem;text-decoration:none;min-height:0}
+nav a[aria-current="page"],nav a:hover{background:#254a7e}
+nav button{margin:0;background:transparent;border:1px solid #7595c2;font-weight:600}
+main{padding-top:clamp(1.6rem,5vw,3.5rem)}
+.page-intro p,.panel>p{color:#465777}
+.demo-note{font-size:.9rem;margin:0 0 1.5rem}
+.demo-note a{margin-left:.35rem}
+.desk{gap:1.2rem}
+.panel,#receipt{border-radius:1rem;box-shadow:0 6px 20px #1436660b}
+.panel>p{margin:.35rem 0 1rem}
+#intake button{justify-self:stretch}
+.queue li{padding:1rem;background:#f7faff}
+.queue li a{font-weight:750}
+.queue li:has(.repair-status[data-status="Completed"]) .repair-status{background:#daf2e6;color:#136341}
+.repair-status[data-status="Accepted"]{background:#dceaff;color:#173e80}
+.repair-status[data-status="Declined"]{background:#eceff4;color:#46536a}
+#receipt #status-form{border:0;border-top:1px solid #d0dcee;padding:1rem 0 0;border-radius:0}
+.login-page .page-intro{display:none}
+.login-card{max-width:32rem;margin:clamp(.5rem,5vw,3rem) auto;padding:clamp(1.4rem,5vw,2.5rem);background:white;border:1px solid #d0dcee;border-radius:1.2rem;box-shadow:0 18px 50px #16355d16}
+.login-card .brand-mark{width:3rem;height:3rem;color:#fff;font-size:1rem;margin-bottom:1rem}
+.login-card h1{font-size:clamp(1.8rem,6vw,2.55rem)}
+.login-card p{color:#465777}
+.login-card form{border:0;padding:0;margin:1.35rem 0 1rem}
+.login-card button{justify-self:stretch;margin-top:.45rem}
+.login-foot{font-size:.86rem;border-top:1px solid #e2e9f2;padding-top:1rem;margin-bottom:0}
+@media(max-width:38rem){.bar{padding:.75rem 0}.bar nav{width:100%}.login-card{margin-top:.5rem}}
+</style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="bar">
-      <a class="brand" href="bench-and-bolt-demo.html">Bench &amp; Bolt</a>
-      <nav aria-label="Main">
+      <a class="brand" href="bench-and-bolt-demo.html"><span class="brand-mark" aria-hidden="true">B&amp;B</span>Bench &amp; Bolt</a>
+      <nav aria-label="Staff navigation" id="staff-nav" hidden>
         <a href="bench-and-bolt-demo.html">Intake</a>
         <a href="?view=queue">Repair queue</a>
+        <button id="sign-out" type="button">Sign out</button>
       </nav>
     </div>
   </header>
   <main id="main" tabindex="-1">
-    <h1>Repair desk</h1>
-    <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="index.html#bench-and-bolt">Back to portfolio</a></p>
+    <div class="page-intro"><h1>Repair desk</h1>
+    <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="index.html#bench-and-bolt">Back to portfolio</a></p></div>
     <p id="feedback" role="alert" hidden></p>
 
     <noscript><p>Enable JavaScript to load and save repair inquiries.</p></noscript>
   </main>
+<template id="login-template">
+  <section class="login-card" aria-labelledby="login-title">
+    <span class="brand-mark" aria-hidden="true">B&amp;B</span>
+    <h1 id="login-title">Staff sign in</h1>
+    <p>Open the repair desk to log requests and manage the shop queue.</p>
+    <form id="demo-sign-in">
+      <button>Sign in as demo staff</button>
+    </form>
+    <p class="login-foot">Demo access uses a sample staff session. No password is required. <a href="index.html#bench-and-bolt">Back to portfolio</a></p>
+  </section>
+</template>
 <template id="intake-template">
     <div class="desk">
     <section class="panel" aria-labelledby="intake-title">
     <h2 id="intake-title">Repair intake</h2>
-    <p>Log an inquiry for the shop queue. Use fictional rider information only.</p>
+    <p>Add a fictional repair to the shop queue.</p>
     <form id="intake">
       <label for="rider_label">Fictional rider label</label>
       <input id="rider_label" name="rider_label" placeholder="Rider 014" required>
@@ -127,12 +173,38 @@ const params = new URLSearchParams(location.search);
 const id = params.get("repair");
 const view = id !== null ? "receipt" : params.get("view") === "queue" ? "queue" : "intake";
 const main = document.querySelector("main");
-main.dataset.page = view;
-main.dataset.repairId = id ?? "";
-const headings = { intake: "Repair desk", queue: "Repair queue", receipt: "Repair receipt" };
-main.querySelector("h1").textContent = headings[view];
-main.append(document.getElementById(view + "-template").content.cloneNode(true));
-if (view === "receipt") document.getElementById("receipt-title").textContent = "Repair #" + id;
+const sessionKey = "bench-and-bolt-demo-staff-v1";
+const signedIn = sessionStorage.getItem(sessionKey) === "active";
+
+function renderPage() {
+  const page = signedIn ? view : "login";
+  main.dataset.page = page;
+  main.dataset.repairId = id ?? "";
+  main.classList.toggle("login-page", !signedIn);
+  main.append(document.getElementById(page + "-template").content.cloneNode(true));
+
+  if (!signedIn) {
+    document.getElementById("demo-sign-in").addEventListener("submit", (event) => {
+      event.preventDefault();
+      sessionStorage.setItem(sessionKey, "active");
+      location.reload();
+    });
+    return;
+  }
+
+  const headings = { intake: "Repair desk", queue: "Repair queue", receipt: "Repair receipt" };
+  main.querySelector("h1").textContent = headings[view];
+  if (view === "receipt") document.getElementById("receipt-title").textContent = "Repair #" + id;
+  const nav = document.getElementById("staff-nav");
+  nav.hidden = false;
+  nav.querySelector(view === "intake" ? "a:first-child" : "a:nth-child(2)").setAttribute("aria-current", "page");
+  document.getElementById("sign-out").addEventListener("click", () => {
+    sessionStorage.removeItem(sessionKey);
+    location.assign("bench-and-bolt-demo.html");
+  });
+}
+
+renderPage();
 
 export const allowedStatuses = {
   "Pending review": ["Accepted", "Declined"],
@@ -241,6 +313,7 @@ async function loadQueue() {
     info.append(link, summary);
     const status = document.createElement("span");
     status.className = "repair-status";
+    status.dataset.status = repair.status;
     status.textContent = repair.status;
     row.append(info, status);
     list.append(row);
@@ -315,7 +388,7 @@ async function connectReceipt(id) {
   });
 }
 
-if (typeof document !== "undefined") {
+if (signedIn) {
   const page = document.querySelector("main").dataset;
   if (page.page === "intake") connectIntake();
   const loading = ["queue", "intake"].includes(page.page) ? loadQueue() :
@@ -329,4 +402,5 @@ if (typeof document !== "undefined") {
 </script>
 </body>
 </html>
+
 
