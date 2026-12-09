@@ -88,6 +88,53 @@ main{padding-top:clamp(1.6rem,5vw,3.5rem)}
 .login-card button{justify-self:stretch;margin-top:.45rem}
 .login-foot{font-size:.86rem;border-top:1px solid #e2e9f2;padding-top:1rem;margin-bottom:0}
 @media(max-width:38rem){.bar{padding:.75rem 0}.bar nav{width:100%}.login-card{margin-top:.5rem}}
+
+/* Workshop design */
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#152823;background:#eef0e8}
+body{background:#eef0e8}
+header{background:#142923;border-color:#f28d58;color:#fff}
+.bar{width:min(100% - 2.5rem,76rem);min-height:4.8rem}
+.brand{font-size:1.35rem}
+.brand-mark,.login-card .brand-mark{background:#ed8d5d;color:#162923;border-radius:.32rem}
+main{width:min(100% - 2.5rem,76rem);padding-block:2rem 4rem}
+a{color:#285a4b}
+header a:focus-visible,header button:focus-visible{outline-color:#ffd4b5}
+nav a[aria-current="page"],nav a:hover{background:#315347}
+nav button{border-color:#76938a}
+.page-intro{padding:clamp(1.4rem,4vw,2.55rem);background:#1d352c;color:#fff;border-radius:1rem;margin-bottom:1.35rem}
+.page-intro h1,.login-card h1{letter-spacing:-.065em;font-weight:800}
+.page-intro p,.page-intro a{color:#e0ebe5}
+.page-intro .demo-note{margin:0}
+.panel,#receipt,.queue li{border-color:#d7ded5;box-shadow:none}
+.panel{padding:clamp(1.1rem,3vw,1.8rem)}
+.panel>p,.hint,.login-card p{color:#465950}
+.panel h2{letter-spacing:-.04em;font-size:1.45rem}
+input,select,textarea{border-color:#7b8c83;background:#fcfdfa}
+button,#intake button{background:#255747}
+button:hover{filter:brightness(1.12)}
+.queue li{background:#f2f6f0}
+.repair-status{background:#f7e7d5;color:#6d4128}
+.repair-status[data-status="Accepted"]{background:#e0ecfa;color:#204e76}
+:focus-visible{outline-color:#a44723}
+.login-card{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);max-width:68rem;padding:0;margin:clamp(.5rem,5vw,3rem) auto;border:0;border-radius:1.2rem;overflow:hidden;box-shadow:0 24px 55px #19352825}
+.workshop-photo{min-height:32rem;background:#20372f url("bench-workshop.jpg") center/cover no-repeat}
+.login-content{padding:clamp(1.65rem,5vw,3.6rem);align-self:center}
+.login-card h1{font-size:clamp(2rem,4.5vw,3.3rem)}
+.login-card .brand-mark{margin-bottom:1.15rem}
+.login-card form{gap:.8rem}
+.login-card form button{margin:0;padding:.75rem;text-align:left}
+.login-card form button:first-child{background:#f29462;color:#1a3028}
+.login-card form button span{display:block;font-size:.84rem;font-weight:500;margin-top:.15rem}
+.login-card .login-foot{margin-top:1.5rem;border-color:#d7ded5}
+@media(max-width:47rem){
+  .login-card{grid-template-columns:1fr}
+  .workshop-photo{min-height:0;aspect-ratio:2.2}
+  .bar,main{width:min(100% - 1.5rem,76rem)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .panel,.login-content,.page-intro{animation:appear .25s ease-out both}
+  @keyframes appear{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
 </style>
 </head>
 <body>
@@ -104,21 +151,24 @@ main{padding-top:clamp(1.6rem,5vw,3.5rem)}
   </header>
   <main id="main" tabindex="-1">
     <div class="page-intro"><h1>Repair desk</h1>
-    <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="index.html#bench-and-bolt">Back to portfolio</a></p></div>
+    <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p></div>
     <p id="feedback" role="alert" hidden></p>
 
     <noscript><p>Enable JavaScript to load and save repair inquiries.</p></noscript>
   </main>
 <template id="login-template">
   <section class="login-card" aria-labelledby="login-title">
+    <div class="workshop-photo" aria-hidden="true"></div>
+    <div class="login-content">
     <span class="brand-mark" aria-hidden="true">B&amp;B</span>
-    <h1 id="login-title">Sign in to Bench &amp; Bolt</h1>
-    <p>Choose how you want to use the repair shop demo.</p>
+    <h1 id="login-title">Bench &amp; Bolt Repair</h1>
+    <p>Sign in to request a repair or manage the shop queue.</p>
     <form id="demo-sign-in">
-      <button name="role" value="customer">Sign in as demo customer</button>
-      <button name="role" value="staff">Sign in as demo staff</button>
+      <button name="role" value="customer">Sign in as demo customer<span>Submit a repair request and track its progress</span></button>
+      <button name="role" value="staff">Sign in as demo staff<span>Review requests and update repair statuses</span></button>
     </form>
-    <p class="login-foot">Demo accounts use sample data and require no password. <a href="index.html#bench-and-bolt">Back to portfolio</a></p>
+    <p class="login-foot">Demo accounts use sample data and require no password. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p>
+    </div>
   </section>
 </template>
 <template id="intake-template">
@@ -151,9 +201,11 @@ main{padding-top:clamp(1.6rem,5vw,3.5rem)}
     </div>
 </template>
 <template id="queue-template">
-    <p>Open a repair to view its details or update its status.</p>
-    <p id="progress" role="status">Loading repairs…</p>
-    <ul id="queue" class="queue"></ul>
+    <section class="panel" aria-label="Repair requests">
+      <p>Open a repair to see its details.</p>
+      <p id="progress" role="status">Loading repairs…</p>
+      <ul id="queue" class="queue"></ul>
+    </section>
 </template>
 <template id="receipt-template">
     <p><a href="?view=queue">Back to repair queue</a></p>
@@ -419,6 +471,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
