@@ -47,7 +47,7 @@
 <figure class="case-study-screenshot"><img src="bench-and-bolt.png" alt="Bench &amp; Bolt repair intake form beside a queue showing two fictional repairs and their statuses." width="1586" height="992" loading="lazy"><figcaption>Bench &amp; Bolt interface preview with fictional repair requests.</figcaption></figure>
 <p><strong>What I checked.</strong> The browser tests saved a fictional request, rejected a blank description and found the same repair after Flask restarted. The handoff check rejected a direct jump to Completed and verified the allowed sequence from Pending review to Accepted to Completed.</p>
 <p><strong>Feedback.</strong> We deferred the simulated customer’s follow-up flag to finish the agreed intake and handoff flow. The classmate task is posted in issue #7. The peer observations and retry are pending.</p>
-<p class="project-links"><a href="https://github.com/mmm286masud/group-project-IS218/blob/main/spec.md#run-the-tested-app-locally">Try the app locally</a><a href="https://github.com/mmm286masud/group-project-IS218/pull/4">My frontend code</a><a href="https://github.com/mmm286masud/group-project-IS218">Team repository</a><a href="https://github.com/mmm286masud/group-project-IS218/blob/15c3c193be0e45fd9f57b584b816a4f1262fe1f9/tests/test_first_slice_browser.py">Browser tests</a><a href="https://github.com/mmm286masud/group-project-IS218/actions/runs/47906781005">Passing checks</a><a href="https://github.com/mmm286masud/group-project-IS218/issues/7">Peer review issue</a></p>
+<p class="project-links"><a href="bench-and-bolt-demo.html">Open browser demo</a><a href="https://github.com/mmm286masud/group-project-IS218/blob/main/spec.md#run-the-tested-app-locally">Try the app locally</a><a href="https://github.com/mmm286masud/group-project-IS218/pull/4">My frontend code</a><a href="https://github.com/mmm286masud/group-project-IS218">Team repository</a><a href="https://github.com/mmm286masud/group-project-IS218/blob/15c3c193be0e45fd9f57b584b816a4f1262fe1f9/tests/test_first_slice_browser.py">Browser tests</a><a href="https://github.com/mmm286masud/group-project-IS218/actions/runs/47906781005">Passing checks</a><a href="https://github.com/mmm286masud/group-project-IS218/issues/7">Peer review issue</a></p>
 </div></details>
 <details class="role project-panel"><summary><span>Ticket and merchandise marketplace</span><span class="meta">E-commerce group project · Figma prototype in progress</span></summary><div class="panel-content">
 <p><strong>Goal.</strong> Help fans buy and resell event tickets and shop for related merchandise in one place.</p>
@@ -113,6 +113,7 @@ function followSectionLink() {
 window.addEventListener('hashchange', followSectionLink);
 followSectionLink();
 </script></body></html>
+
 
 
 
