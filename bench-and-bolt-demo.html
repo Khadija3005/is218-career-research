@@ -95,7 +95,7 @@ main{padding-top:clamp(1.6rem,5vw,3.5rem)}
   <header>
     <div class="bar">
       <a class="brand" href="bench-and-bolt-demo.html"><span class="brand-mark" aria-hidden="true">B&amp;B</span>Bench &amp; Bolt</a>
-      <nav aria-label="Staff navigation" id="staff-nav" hidden>
+      <nav aria-label="Repair desk navigation" id="staff-nav" hidden>
         <a href="bench-and-bolt-demo.html">Intake</a>
         <a href="?view=queue">Repair queue</a>
         <button id="sign-out" type="button">Sign out</button>
@@ -112,12 +112,13 @@ main{padding-top:clamp(1.6rem,5vw,3.5rem)}
 <template id="login-template">
   <section class="login-card" aria-labelledby="login-title">
     <span class="brand-mark" aria-hidden="true">B&amp;B</span>
-    <h1 id="login-title">Staff sign in</h1>
-    <p>Open the repair desk to log requests and manage the shop queue.</p>
+    <h1 id="login-title">Sign in to Bench &amp; Bolt</h1>
+    <p>Choose how you want to use the repair shop demo.</p>
     <form id="demo-sign-in">
-      <button>Sign in as demo staff</button>
+      <button name="role" value="customer">Sign in as demo customer</button>
+      <button name="role" value="staff">Sign in as demo staff</button>
     </form>
-    <p class="login-foot">Demo access uses a sample staff session. No password is required. <a href="index.html#bench-and-bolt">Back to portfolio</a></p>
+    <p class="login-foot">Demo accounts use sample data and require no password. <a href="index.html#bench-and-bolt">Back to portfolio</a></p>
   </section>
 </template>
 <template id="intake-template">
@@ -174,7 +175,9 @@ const id = params.get("repair");
 const view = id !== null ? "receipt" : params.get("view") === "queue" ? "queue" : "intake";
 const main = document.querySelector("main");
 const sessionKey = "bench-and-bolt-demo-staff-v1";
-const signedIn = sessionStorage.getItem(sessionKey) === "active";
+const role = sessionStorage.getItem(sessionKey);
+const isCustomer = role === "customer";
+const signedIn = isCustomer || role === "staff";
 
 function renderPage() {
   const page = signedIn ? view : "login";
@@ -186,7 +189,7 @@ function renderPage() {
   if (!signedIn) {
     document.getElementById("demo-sign-in").addEventListener("submit", (event) => {
       event.preventDefault();
-      sessionStorage.setItem(sessionKey, "active");
+      sessionStorage.setItem(sessionKey, event.submitter?.value === "staff" ? "staff" : "customer");
       location.reload();
     });
     return;
@@ -197,6 +200,15 @@ function renderPage() {
   if (view === "receipt") document.getElementById("receipt-title").textContent = "Repair #" + id;
   const nav = document.getElementById("staff-nav");
   nav.hidden = false;
+  if (isCustomer) {
+    main.querySelector("h1").textContent = { intake: "Request a repair", queue: "My repairs", receipt: "Repair receipt" }[view];
+    nav.querySelector("a:first-child").textContent = "Request repair";
+    nav.querySelector("a:nth-child(2)").textContent = "My repairs";
+    const queueTitle = document.getElementById("queue-title");
+    if (queueTitle) queueTitle.textContent = "My repairs";
+    const backLink = main.querySelector('a[href="?view=queue"]');
+    if (backLink) backLink.textContent = "Back to my repairs";
+  }
   nav.querySelector(view === "intake" ? "a:first-child" : "a:nth-child(2)").setAttribute("aria-current", "page");
   document.getElementById("sign-out").addEventListener("click", () => {
     sessionStorage.removeItem(sessionKey);
@@ -231,7 +243,8 @@ const storageKey = "bench-and-bolt-demo-repairs-v1";
 
 async function repairApi(path = "", method = "GET", data) {
   const repairs = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-  if (method === "GET" && !path) return repairs;
+  const visibleRepairs = isCustomer ? repairs.filter((item) => item.owner === "demo-customer") : repairs;
+  if (method === "GET" && !path) return visibleRepairs;
 
   if (method === "POST" && !path) {
     const error = validateRepair(data);
@@ -240,6 +253,7 @@ async function repairApi(path = "", method = "GET", data) {
       ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value.trim()])),
       id: Math.max(0, ...repairs.map((item) => item.id)) + 1,
       status: "Pending review",
+      owner: isCustomer ? "demo-customer" : "staff",
     };
     repairs.unshift(repair);
     localStorage.setItem(storageKey, JSON.stringify(repairs));
@@ -247,10 +261,11 @@ async function repairApi(path = "", method = "GET", data) {
   }
 
   const id = Number(path.split("/")[1]);
-  const repair = repairs.find((item) => item.id === id);
+  const repair = visibleRepairs.find((item) => item.id === id);
   if (!repair) throw new Error("Repair inquiry not found in this browser.");
   if (method === "GET") return repair;
 
+  if (isCustomer) throw new Error("Only staff can update a repair status.");
   if (!allowedStatuses[repair.status].includes(data.status)) {
     throw new Error("That status change is not allowed.");
   }
@@ -352,8 +367,10 @@ async function connectReceipt(id) {
       description.textContent = value;
       details.append(term, description);
     }
-    document.querySelector("#next").textContent = nextSteps[repair.status] || "";
-    const options = allowedStatuses[repair.status] || [];
+    document.querySelector("#next").textContent = isCustomer
+      ? (repair.status === "Completed" ? "Your repair is complete." : "")
+      : (nextSteps[repair.status] || "");
+    const options = isCustomer ? [] : (allowedStatuses[repair.status] || []);
     select.replaceChildren(new Option("Choose a status", ""), ...options.map((status) => new Option(status)));
     form.hidden = options.length === 0;
     document.querySelector("#receipt").hidden = false;
@@ -402,5 +419,6 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
